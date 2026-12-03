@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8fd">
+  <meta name="description" content="A private trading classroom with guided lessons, fictional practice, and a progress dashboard.">
+  <title>Marketcraft Academy</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%236244e3'/%3E%3Cpath d='M9 27l7-7 5 4 9-12m-7 0h7v7' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <style>
+:root {
+  color-scheme: light;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  color: #1c1935;
+  background: #f8f8fd;
+  --page: #f8f8fd;
+  --surface: #fff;
+  --text: #1c1935;
+  --muted: #5e5a74;
+  --soft: #6f6a84;
+  --line: #e8e6f1;
+  --brand: #6246d9;
+  --brand-dark: #5232c7;
+  --brand-soft: #f0ebff;
+  --sidebar: 248px;
+  --radius: 17px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-width: 320px; }
+button, input { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+a { color: var(--brand-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #8268fa; outline-offset: 3px; }
+button:disabled { cursor: default; opacity: .48; }
+h1, h2, h3, p { margin: 0; }
+p { line-height: 1.62; }
+svg { flex-shrink: 0; }
+.icon { display: inline-block; width: 20px; height: 20px; vertical-align: middle; }
+.skip-link { position: fixed; top: 12px; left: 12px; z-index: 30; transform: translateY(-160%); background: white; padding: 12px; border-radius: 8px; }
+.skip-link:focus { transform: none; }
+.noscript { padding: 24px; }
+.sidebar {
+  position: fixed; z-index: 10; inset: 0 auto 0 0; width: var(--sidebar);
+  display: flex; flex-direction: column; padding: 26px 19px 19px;
+  border-right: 1px solid var(--line); background: #fff;
+  overflow-y: auto;
+}
+.brand { display: flex; gap: 11px; align-items: center; padding: 0 7px; text-decoration: none; color: var(--text); }
+.brand-logo { display: grid; place-items: center; width: 39px; height: 39px; flex-shrink: 0; border-radius: 11px; color: white; background: linear-gradient(145deg,#795bf6,#5938df); box-shadow: 0 4px 9px #684ae52d; }
+.brand-logo .icon { width: 23px; height: 23px; }
+.brand-name { display: block; font-size: 18px; font-weight: 750; line-height: 1.12; letter-spacing: -.65px; }
+.brand-sub { display: block; color: #756797; font-size: 11px; letter-spacing: 1.85px; font-weight: 750; margin-top: 4px; }
+.side-nav { margin-top: 48px; }
+.nav-label { padding: 0 11px; display: block; color: var(--soft); font-size: 11px; letter-spacing: 1.15px; font-weight: 750; margin: 0 0 12px; }
+.side-nav nav { display: grid; gap: 5px; }
+.nav-link { display: flex; align-items: center; gap: 12px; color: #514c66; text-decoration: none; min-height: 45px; padding: 8px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+.nav-link .icon { width: 18px; height: 18px; }
+.nav-link:hover { background: #f6f3ff; color: var(--brand-dark); }
+.nav-link.active { color: var(--brand-dark); background: #eee9ff; font-weight: 720; }
+.sidebar-note { margin-top: auto; padding: 14px 13px 15px; display: grid; gap: 6px; border: 1px solid #ebe4ff; border-radius: 13px; background: #f8f5ff; }
+.sidebar-note-heading { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #4c2eac; font-weight: 750; }
+.sidebar-note-heading .icon { width: 16px; height: 16px; }
+.sidebar-note p { font-size: 12px; color: #62577a; line-height: 1.5; }
+.workspace { margin-left: var(--sidebar); min-width: 0; }
+.topbar { min-height: 72px; display: flex; align-items: center; gap: 16px; padding: 0 33px; background: #fff; border-bottom: 1px solid var(--line); }
+.breadcrumb { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+.breadcrumb a { text-decoration: none; color: inherit; }
+.breadcrumb [aria-current] { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crumb-divider { color: #aaa5bb; }
+.topbar-meta { display: flex; align-items: center; gap: 13px; margin-left: auto; }
+.private-badge { display: inline-flex; gap: 6px; align-items: center; border: 1px solid #e9e4f4; background: #fbfaff; color: #5a4a81; font-weight: 680; border-radius: 24px; font-size: 12px; white-space: nowrap; padding: 7px 10px; }
+.private-badge .icon { width: 14px; height: 14px; }
+.avatar { width: 34px; height: 34px; display: grid; place-items: center; flex-shrink: 0; color: #5132bd; background: #ece5ff; border-radius: 50%; font-size: 14px; font-weight: 750; }
+.mobile-menu { display: none; }
+.main { max-width: 1500px; padding: 29px 34px 43px; margin: 0 auto; min-height: calc(100vh - 72px); outline: none; }
+.page-head { margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.page-head h1 { font-size: clamp(1.85rem, 3vw, 2.35rem); line-height: 1.14; letter-spacing: -.052em; font-weight: 760; }
+.page-head p, .section-title p { color: var(--muted); margin-top: 7px; font-size: 15px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 41px; padding: 9px 14px; border: 1px solid transparent; border-radius: 9px; text-decoration: none; white-space: nowrap; font-size: 14px; font-weight: 720; line-height: 1.25; }
+.btn .icon { width: 16px; height: 16px; }
+.btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn-primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+.btn-secondary { color: #493d67; background: #fff; border-color: #e4dff0; }
+.btn-secondary:hover { color: var(--brand-dark); background: #faf7ff; border-color: #d8cafa; }
+.btn-hero { min-height: 42px; padding-inline: 16px; color: #4824b3; background: white; width: max-content; box-shadow: 0 5px 15px #28117636; }
+.btn-hero:hover { background: #f3edff; }
+.hero { position: relative; isolation: isolate; overflow: hidden; min-height: 231px; padding: 26px 30px 27px; border-radius: 18px; color: #fff; background: linear-gradient(112deg,#4325ad 0%,#5730cb 45%,#784af0 100%); box-shadow: 0 8px 20px #5539b325; }
+.hero::after { content: ''; position: absolute; z-index: -1; inset: 0; background: radial-gradient(ellipse at 88% 16%, #ab87ff53, transparent 51%); }
+.hero-content { position: relative; z-index: 1; width: min(55%, 565px); }
+.hero-kicker { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; border-radius: 7px; background: #ffffff20; border: 1px solid #ffffff2d; color: #fff; font-size: 11px; letter-spacing: .9px; font-weight: 750; }
+.hero-kicker .icon { width: 14px; height: 14px; }
+.hero h2 { font-size: clamp(1.6rem, 3vw, 2.35rem); line-height: 1.13; letter-spacing: -.047em; margin: 10px 0 7px; font-weight: 760; }
+.hero p { color: #f0e8ff; max-width: 385px; margin-bottom: 17px; font-size: 15px; line-height: 1.49; }
+.hero-art { position: absolute; width: 54%; inset: 0 0 0 auto; height: 100%; }
+.hero-art canvas { display: block; width: 100%; height: 100%; }
+.hero-chart-label { position: absolute; bottom: 14px; right: 20px; font-size: 10px; font-weight: 720; letter-spacing: 1.2px; color: #f1e9ff; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; margin: 19px 0 28px; }
+.stat { display: flex; align-items: center; gap: 13px; min-width: 0; min-height: 81px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 13px; background: white; box-shadow: 0 2px 4px #27165a04; }
+.icon-chip { display: inline-grid; place-items: center; width: 41px; height: 41px; flex-shrink: 0; border-radius: 11px; background: var(--chip-bg,#eee8ff); color: var(--chip-ink,#6242cc); }
+.icon-chip .icon { width: 21px; height: 21px; }
+.tone-purple { --chip-bg: #eee8ff; --chip-ink: #6242cc; }
+.tone-teal { --chip-bg: #e4f7f2; --chip-ink: #067968; }
+.tone-orange { --chip-bg: #fff0e2; --chip-ink: #ae5318; }
+.tone-blue { --chip-bg: #e8f2ff; --chip-ink: #3562af; }
+.tone-pink { --chip-bg: #faeaf5; --chip-ink: #a13f81; }
+.tone-indigo { --chip-bg: #eaeaff; --chip-ink: #534ab7; }
+.stat-copy { min-width: 70px; }
+.stat-label { color: var(--muted); font-size: 13px; font-weight: 650; line-height: 1.3; }
+.stat-value { display: flex; align-items: baseline; gap: 5px; margin-top: 3px; font-size: 22px; font-weight: 770; letter-spacing: -.65px; line-height: 1; white-space: nowrap; }
+.stat-value small { color: var(--soft); font-size: 13px; font-weight: 620; letter-spacing: 0; }
+.stat-meter { margin-left: auto; width: min(31%, 87px); }
+.meter { display: block; width: 100%; height: 6px; border-radius: 30px; overflow: hidden; appearance: none; border: 0; background: #eeeaf8; }
+.meter::-webkit-progress-bar { background: #eeeaf8; }
+.meter::-webkit-progress-value { background: #795af0; border-radius: 30px; }
+.meter::-moz-progress-bar { background: #795af0; border-radius: 30px; }
+.section-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; margin-bottom: 15px; }
+.section-title h2, .panel h2 { font-size: 23px; font-weight: 750; line-height: 1.22; letter-spacing: -.035em; }
+.section-title p { margin-top: 4px; }
+.filters { display: flex; align-items: center; gap: 4px; padding: 4px; width: max-content; max-width: 100%; border: 1px solid #ebe8f4; background: #f1eff8; border-radius: 10px; }
+.filter { border: 1px solid transparent; border-radius: 7px; padding: 6px 9px; min-height: 30px; font-size: 12px; font-weight: 680; color: #625b77; background: transparent; }
+.filter:hover { color: var(--brand-dark); }
+.filter[aria-pressed=true] { border-color: #e7dff8; background: #fff; color: var(--brand-dark); box-shadow: 0 1px 3px #1a114315; }
+.course-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.module-card { display: flex; flex-direction: column; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; box-shadow: 0 2px 4px #27165a05; }
+.module-top { display: flex; align-items: center; gap: 8px; justify-content: space-between; margin-bottom: 13px; }
+.module-top .icon-chip { width: 42px; height: 42px; }
+.level { display: inline-flex; align-items: center; border-radius: 24px; padding: 5px 8px; white-space: nowrap; font-size: 11px; font-weight: 750; line-height: 1.2; }
+.level-beginner { color: #0e6a54; background: #e7f7ee; }
+.level-intermediate { color: #884704; background: #fff1db; }
+.level-advanced { color: #6633ab; background: #f3eaff; }
+.module-label { color: #736b87; font-size: 11px; text-transform: uppercase; letter-spacing: .85px; font-weight: 760; margin-bottom: 5px; }
+.module-card h3 { font-size: 18px; line-height: 1.22; letter-spacing: -.035em; margin-bottom: 6px; }
+.module-summary { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 11px; }
+.module-lessons { border-top: 1px solid #f0edf6; display: grid; padding-top: 5px; margin-top: auto; }
+.module-lesson { display: flex; gap: 7px; align-items: center; min-height: 32px; text-decoration: none; color: #4c4264; font-size: 13px; line-height: 1.25; font-weight: 650; }
+.module-lesson .icon { width: 14px; height: 14px; color: #7357c7; }
+.module-lesson.done .icon { color: #0e7b64; }
+.module-lesson:hover { color: var(--brand-dark); text-decoration: underline; }
+.module-time { margin-left: auto; color: #726c84; font-size: 11px; white-space: nowrap; font-weight: 600; }
+.site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; font-size: 13px; color: var(--soft); border-top: 1px solid var(--line); margin-top: 31px; padding-top: 17px; }
+.site-footer a { font-weight: 650; text-underline-offset: 3px; }
+.lesson-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 280px); align-items: start; gap: 19px; }
+.lesson-main { display: grid; gap: 16px; min-width: 0; }
+.panel { min-width: 0; padding: 21px; background: white; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: 0 2px 4px #27165a05; }
+.panel > p { color: var(--muted); margin-top: 8px; }
+.panel h3 { font-size: 17px; line-height: 1.3; letter-spacing: -.02em; }
+.panel-top { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.pill { display: inline-flex; align-items: center; gap: 5px; color: #5b438e; background: #f3edff; border-radius: 25px; padding: 5px 9px; font-size: 12px; font-weight: 700; }
+.pill .icon { width: 14px; height: 14px; }
+.pill-success { color: #076051; background: #e3f6ec; }
+.lesson-intro { color: #3c3455; font-size: 17px; }
+.topic { margin-top: 20px; }
+.topic p { margin-top: 5px; color: var(--muted); }
+.callout { padding: 15px 16px; border-radius: 11px; background: #f7f3ff; border: 1px solid #ece3ff; margin-top: 17px; }
+.callout h3 { display: flex; gap: 8px; align-items: center; color: #5132ac; }
+.callout p { color: #544767; margin-top: 5px; }
+.notice { margin-bottom: 17px; }
+.lesson-steps { position: sticky; top: 16px; padding: 16px; }
+.lesson-steps h2 { font-size: 18px; }
+.lesson-steps p { font-size: 13px; margin-bottom: 7px; }
+.lesson-steps .module-lesson { padding: 6px 7px; margin: 1px -3px; border-radius: 6px; }
+.lesson-steps .module-lesson[aria-current] { color: var(--brand-dark); background: var(--brand-soft); }
+.lesson-steps .btn { margin-top: 11px; width: 100%; }
+.question { margin: 18px 0 0; border: 0; border-top: 1px solid var(--line); padding: 13px 0 0; min-inline-size: 0; }
+.question legend { max-width: 100%; padding: 0 8px 0 0; font-size: 15px; font-weight: 730; color: var(--text); }
+.option { display: flex; align-items: center; gap: 9px; min-height: 42px; margin: 6px 0; padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; color: #48405e; font-size: 15px; cursor: pointer; }
+.option:hover, .option:has(input:checked) { background: #f8f5ff; border-color: #d7c8ff; }
+.option input { margin: 0; flex-shrink: 0; width: 17px; height: 17px; accent-color: var(--brand); }
+.answer-feedback { margin-top: 8px; padding: 9px 11px; border-radius: 7px; color: #77450e; background: #fff4df; font-size: 14px; }
+.answer-feedback.good { color: #08624c; background: #e9f7ee; }
+.answer-feedback[hidden] { display: none; }
+.form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.form-result { flex-basis: 100%; color: #554971; font-size: 14px; font-weight: 650; }
+.form-result:empty { display: none; }
+.practice-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.practice-tabs .btn[aria-current] { color: var(--brand-dark); background: var(--brand-soft); border-color: #ddd1fa; }
+.practice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; align-items: start; }
+.scenario h2 { font-size: 20px; }
+.scenario .question { margin-top: 17px; }
+.tool-panel { max-width: 850px; }
+.tool-panel .section-title { margin-bottom: 15px; }
+.input-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 15px; }
+.input-grid label { display: grid; gap: 5px; color: #4b4263; font-size: 14px; font-weight: 650; }
+.number-field, .search-field { display: block; width: 100%; min-height: 42px; padding: 9px 10px; border: 1px solid #ded8eb; border-radius: 8px; color: var(--text); background: white; }
+.result-box { background: #f6f2ff; border-radius: 10px; padding: 13px; margin-top: 14px; color: #4d3b76; }
+.result-box[hidden] { display: none; }
+.result-box strong { color: var(--text); }
+.replay-top { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.replay-chart { display: block; width: 100%; height: 190px; margin-top: 12px; background: #faf8ff; border-radius: 10px; }
+.replay-status { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.replay-status div { padding: 9px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-size: 12px; }
+.replay-status strong { display: block; color: var(--text); font-size: 15px; margin-top: 3px; }
+.replay-panel details { margin-top: 12px; color: #51446b; }
+.replay-panel summary { cursor: pointer; font-size: 14px; font-weight: 680; }
+.replay-log { margin-bottom: 0; padding-left: 21px; font-size: 14px; line-height: 1.55; }
+.price-table { width: 100%; margin-top: 9px; border-collapse: collapse; font-size: 14px; }
+.price-table th, .price-table td { text-align: left; padding: 6px; border-bottom: 1px solid var(--line); }
+.progress-list { margin-top: 12px; display: grid; }
+.progress-row { display: grid; grid-template-columns: auto 1fr minmax(80px, 16%) auto; gap: 9px 13px; text-decoration: none; align-items: center; border-top: 1px solid var(--line); color: var(--text); padding: 10px 0; }
+.progress-row:hover strong { color: var(--brand-dark); text-decoration: underline; }
+.progress-row strong { font-size: 15px; }
+.progress-row span:last-child { font-size: 13px; color: var(--muted); min-width: 34px; text-align: end; }
+.resources-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.reference-list { display: grid; gap: 0; margin-top: 11px; }
+.reference { padding: 9px 0; border-top: 1px solid var(--line); }
+.reference a { font-weight: 700; text-underline-offset: 3px; }
+.reference p { font-size: 14px; color: var(--muted); margin-top: 3px; }
+.search-field { margin-top: 13px; }
+.glossary { margin: 0; }
+.glossary dt { margin-top: 12px; font-weight: 730; }
+.glossary dd { margin: 3px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.storage-notice { padding: 11px 13px; margin: 9px 0 15px; border-radius: 8px; color: #77450e; background: #fff0d2; }
+@media (min-width: 1500px) {
+  .main { padding-top: 34px; }
+  .hero { min-height: 248px; padding-top: 31px; }
+}
+@media (max-width: 1140px) {
+  :root { --sidebar: 214px; }
+  .main { padding-inline: 25px; }
+  .topbar { padding-inline: 25px; }
+  .sidebar { padding-inline: 14px; }
+  .stat { padding-inline: 12px; gap: 9px; }
+  .stat-meter { width: 19%; }
+  .course-grid, .stats { gap: 11px; }
+  .module-card { padding: 13px; }
+}
+@media (max-width: 930px) {
+  :root { --sidebar: 185px; }
+  .main { padding-inline: 19px; }
+  .topbar { padding-inline: 19px; }
+  .hero { padding-inline: 20px; }
+  .hero-content { width: 60%; }
+  .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lesson-layout { grid-template-columns: 1fr; }
+  .lesson-steps { position: static; }
+  .stat-meter { display: none; }
+  .resources-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .sidebar { display: none; inset: 58px 0 auto; width: 100%; max-height: calc(100dvh - 58px); padding: 13px 16px; box-shadow: 0 8px 17px #25135326; }
+  .sidebar.open { display: flex; }
+  .sidebar .brand, .sidebar-note, .nav-label { display: none; }
+  .side-nav { margin: 0; }
+  .workspace { margin-left: 0; }
+  .topbar { min-height: 58px; padding: 0 13px; gap: 7px; }
+  .mobile-menu { display: inline-flex; min-width: 39px; min-height: 39px; background: transparent; color: #4b3c72; border: 0; justify-content: center; align-items: center; border-radius: 8px; }
+  .topbar-meta { gap: 6px; }
+  .avatar { width: 30px; height: 30px; }
+  .main { padding: 22px 14px 30px; }
+  .page-head { margin-bottom: 17px; }
+  .hero { min-height: 212px; padding: 20px 15px; }
+  .hero-content { width: 69%; }
+  .hero-art { width: 54%; opacity: .6; }
+  .hero-chart-label { display: none; }
+  .stats { margin: 14px 0 22px; gap: 7px; }
+  .stat { display: grid; justify-items: start; gap: 6px; padding: 9px; min-height: 94px; }
+  .stat .icon-chip { width: 31px; height: 31px; border-radius: 8px; }
+  .stat .icon-chip .icon { width: 17px; height: 17px; }
+  .stat-copy { min-width: 0; }
+  .stat-label { font-size: 11px; }
+  .stat-value { font-size: 18px; }
+  .stat-value small { font-size: 10px; }
+  .panel { padding: 16px; }
+  .practice-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 430px) {
+  .breadcrumb a, .crumb-divider, .avatar, .page-head > .btn { display: none; }
+  .hero h2 { font-size: 1.65rem; }
+  .hero-content { width: 87%; }
+  .hero-art { opacity: .38; }
+  .hero p { max-width: 230px; }
+  .course-grid, .input-grid { grid-template-columns: 1fr; }
+  .filter { padding-inline: 8px; }
+  .progress-row { grid-template-columns: auto 1fr auto; }
+  .progress-row .meter { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+[hidden] { display: none !important; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div class="workspace">
+      <header id="topbar" class="topbar"></header>
+      <main id="main-content" class="main" tabindex="-1"></main>
+    </div>
+  </div>
+  <noscript><p class="noscript">Enable JavaScript to open the curriculum and save lesson progress.</p></noscript>
+<script>
+const modules = [
+  { title: 'Market Foundations', level: 'Beginner', icon: 'book', tone: 'purple', description: 'Learn how markets work, who trades, and what happens when you place an order.' },
+  { title: 'Charts & Price Action', level: 'Beginner', icon: 'chart', tone: 'teal', description: 'Read candlesticks, recognize trends, and put price and volume in context.' },
+  { title: 'Risk & Position Sizing', level: 'Intermediate', icon: 'shield', tone: 'orange', description: 'Calculate planned risk and see how losses, costs, and gaps affect a trade.' },
+  { title: 'Building a Trading Plan', level: 'Intermediate', icon: 'clipboard', tone: 'blue', description: 'Turn a trading idea into testable rules, then review results with a journal.' },
+  { title: 'Derivatives & Leverage', level: 'Advanced', icon: 'layers', tone: 'pink', description: 'Work through futures, options payoffs, and the risks of leveraged exposure.' },
+  { title: 'Testing & Trade Review', level: 'Advanced', icon: 'flask', tone: 'indigo', description: 'Challenge a backtest, measure drawdowns, and apply your skills in a capstone.' }
+];
+
+const lessons = [
+  {
+    title: 'How markets work', minutes: 7,
+    intro: 'A stock exchange matches buyers and sellers. A broker routes orders, and each matched order creates a trade at an agreed price.',
+    topics: [
+      ['Shares, indices, and funds', 'A share represents an ownership stake in a company. An index measures a group of securities. An index-tracking ETF is a fund designed to follow an index, and its own shares trade on an exchange.'],
+      ['Bid, ask, and liquidity', 'The bid is the highest current displayed offer to buy, and the ask is the lowest displayed offer to sell. The spread is the gap between them. Liquidity describes how readily a trade can be matched without moving the price much.'],
+      ['Trading and investing', 'Trading typically focuses on price movements over a defined horizon. Investing often emphasizes longer-term business or portfolio outcomes. Time horizon changes the kinds of risks and costs you pay attention to.']
+    ],
+    example: 'A fictional share shows a ₹99 bid and ₹101 ask. The spread is ₹2. If both quotes hold and there is enough size, buying at the ask and immediately selling at the bid costs ₹2 per share, before fees.',
+    takeaway: 'The last traded price is a record of a past match. The available quotes matter for the next trade.',
+    quiz: [
+      ['A quote shows a ₹249 bid and ₹251 ask. What is the spread?', ['₹1', '₹2', '₹250'], 1, 'Subtract the bid from the ask. ₹251 − ₹249 = ₹2.'],
+      ['Which item is a benchmark that measures a group of securities?', ['An index', 'A broker', 'A market order'], 0, 'An index tracks a defined group of securities. A fund can be built to track that index.']
+    ]
+  },
+  {
+    title: 'Order types and execution', minutes: 8,
+    intro: 'An order tells a broker how to seek a fill. The order type determines which conditions must be met before an execution can occur.',
+    topics: [
+      ['Market and limit orders', 'A market order seeks prompt execution at the available prices. A limit order specifies a price or better. A buy limit sets the highest acceptable price, and a sell limit sets the lowest. A limit order may fill only partially or may never fill.'],
+      ['Stop and stop-limit orders', 'A standard stop order becomes a market order after its trigger is reached. A stop-limit becomes a limit order and may remain unfilled if price moves through the limit. The exact triggers and supported order types depend on the venue and broker.'],
+      ['Slippage and fees', 'Slippage is the difference between an expected execution price and the actual fill. A gap, limited available quantity, or a fast-moving market can increase the difference. Record applicable fees and charges in net profit and loss.']
+    ],
+    example: 'A buy limit at ₹100 can fill at ₹100 or less. If the available ask stays at ₹101, the order waits. Even if a trade prints at ₹100, other orders ahead of it may absorb the available quantity.',
+    takeaway: 'A limit constrains execution price. A stop trigger activates an order.',
+    quiz: [
+      ['Which order sets a maximum buy price of ₹100?', ['Market buy', 'Buy limit at ₹100', 'Sell stop at ₹100'], 1, 'A buy limit can execute at the limit or a lower price.'],
+      ['A standard sell stop triggers at ₹95 and the next available bid is ₹91. What can happen?', ['It must fill at ₹95', 'It turns into a buy order', 'It can fill near ₹91'], 2, 'A standard stop becomes a market order, so the available bid can be below the trigger.']
+    ]
+  },
+  {
+    title: 'Reading candlesticks', minutes: 9,
+    intro: 'Each candle summarizes four prices over one time period: the open, high, low, and close. Its shape shows the range and where the price ended.',
+    topics: [
+      ['Body and wicks', 'The body spans the open and close. The upper and lower wicks extend to the high and low where those extremes lie beyond the body. A close above the open is often shown in green, but colours vary by chart.'],
+      ['Timeframes', 'A five-minute candle summarizes five minutes. A daily candle summarizes a session. A price pattern that appears strong on a short timeframe can sit inside a larger sideways range.'],
+      ['Volume and context', 'Volume counts how much traded during a period. Compare it with similar periods, since activity can vary by time of day. A candle summarizes prices and does not reveal the precise sequence of trades within it.']
+    ],
+    example: 'A daily candle opens at ₹100, reaches ₹108, falls as low as ₹98, and closes at ₹106. The body spans ₹100–₹106, the upper wick reaches ₹108, and the lower wick reaches ₹98.',
+    takeaway: 'A candle describes a completed period. Identical candles can come from different sequences of trades.',
+    quiz: [
+      ['Open ₹100, high ₹108, low ₹98, close ₹106. What is the full range?', ['₹6', '₹8', '₹10'], 2, 'The range is high minus low. ₹108 − ₹98 = ₹10.'],
+      ['What does the candle body span?', ['Open to close', 'Low to high', 'Previous close to high'], 0, 'The body links the period’s open and close. The wicks show extremes outside the body.']
+    ]
+  },
+  {
+    title: 'Trends, ranges, and breakouts', minutes: 9,
+    intro: 'A trend is a directional pattern of swings. A range is an area where swings stay bounded. The same chart can look different depending on the timeframe.',
+    topics: [
+      ['Swing structure', 'An uptrend commonly shows higher swing highs and higher swing lows. A downtrend commonly shows the reverse. Swing definitions depend on the timeframe and the rule used to identify them.'],
+      ['Support and resistance', 'Support and resistance are zones where price previously reacted. A breakout moves beyond a zone. It can continue, stall, or return to the range, so a definition of confirmation and failure makes the idea testable.'],
+      ['Indicators', 'A moving average smooths recent prices and therefore responds with a lag. Indicators summarize historical observations. Adding several indicators calculated from the same prices can produce overlapping signals.']
+    ],
+    example: 'A fictional share repeatedly trades within ₹96–₹104. The plan defines a breakout as a daily close above ₹104. An intraday high of ₹105 followed by a close of ₹103 fails that rule.',
+    takeaway: 'Define the timeframe and observable rule before classifying a move.',
+    quiz: [
+      ['Which sequence is consistent with an uptrend?', ['Higher highs and higher lows', 'Lower highs and lower lows', 'Unchanged highs and unchanged lows'], 0, 'Rising swing highs and lows show price advancing across successive swings.'],
+      ['A rule requires a daily close above ₹104. Price reaches ₹106 and closes at ₹103. Is the rule met?', ['Yes, because the high broke the level', 'Yes, because price moved ₹3', 'No, because the close was below the level'], 2, 'The rule evaluates the daily close. The intraday high is a different observation.']
+    ]
+  },
+  {
+    title: 'Planned risk and position size', minutes: 10,
+    intro: 'Position size connects the distance to an exit with a hypothetical loss budget. A wider exit distance means fewer units fit the same budget.',
+    topics: [
+      ['Risk per unit', 'For a simple long share example, planned price risk per unit equals entry price minus a lower planned exit. Add estimated per-unit costs to model the loss more realistically.'],
+      ['Size and capital constraints', 'Divide the hypothetical loss budget by modeled risk per unit and round down to whole shares. For an unleveraged example, also cap the result by how many shares the simulated cash can buy, including applicable entry costs.'],
+      ['Why fills matter', 'A gap can produce an exit below the planned level. A modeled loss budget guides the example, while execution, unexpected costs, and correlated positions can increase actual losses.']
+    ],
+    example: 'With a practice budget of ₹500, entry at ₹100, planned exit at ₹95, and estimated round-trip cost of ₹1 per share, modeled risk is ₹6 per share. With sufficient simulated cash, 83 whole shares use ₹498 of the risk budget.',
+    takeaway: 'Plan in units and currency, then stress-test a worse fill.',
+    quiz: [
+      ['With ₹400 of practice risk and ₹8 modeled risk per share, what size fits before the cash cap?', ['32 shares', '50 shares', '80 shares'], 1, '₹400 ÷ ₹8 equals 50 shares. The cash cap may reduce this further.'],
+      ['Why might an actual loss exceed a planned loss?', ['A gap can produce a worse exit fill', 'Rounding down increases the number of shares', 'A stop sets the exact execution price'], 0, 'When price gaps, the first available execution can be worse than the planned exit.']
+    ]
+  },
+  {
+    title: 'R multiples, expectancy, and drawdown', minutes: 10,
+    intro: 'Measuring each outcome in units of initial planned risk makes trades of different sizes easier to compare. That unit is often written as 1R.',
+    topics: [
+      ['R multiples', 'Divide net profit or loss by the initial planned risk. A trade that risks ₹500 and earns ₹750 net returns +1.5R. A gap can produce a loss larger than 1R.'],
+      ['Expectancy', 'An estimate of average outcome equals win fraction times average win minus loss fraction times average loss magnitude. Count breakeven trades in the sample and include the costs in every outcome. A small sample gives a noisy estimate.'],
+      ['Drawdown and concentration', 'Drawdown measures the decline from an equity peak to a later lower level. Several trades that respond to the same market move can lose together. Exposure counts and loss sequences add context to average results.']
+    ],
+    example: 'Four net paper outcomes are +2R, −1R, −1R, +1R. Their mean is +0.25R, since the sum is +1R over four trades. The small sample leaves a wide range of plausible future outcomes.',
+    takeaway: 'Read win rate alongside the size of wins and losses, and inspect periods of decline.',
+    quiz: [
+      ['A paper trade risks ₹500 and loses ₹750 net. What is its outcome?', ['−0.67R', '+1.5R', '−1.5R'], 2, 'Net P&L divided by initial planned risk is −₹750 ÷ ₹500 = −1.5R.'],
+      ['At a 40% win rate, average win is +2R and average loss is −1R, with no ties. What is estimated expectancy?', ['+0.2R', '−0.2R', '+0.8R'], 0, '0.40 × 2R − 0.60 × 1R = +0.2R per trade.']
+    ]
+  },
+  {
+    title: 'Turning an idea into rules', minutes: 9,
+    intro: 'A trading plan makes decisions repeatable. It states what data is available, when a hypothetical trade is triggered, and when it is closed or skipped.',
+    topics: [
+      ['Define the setup', 'Specify the instrument universe, timeframe, observable setup, and signal timing. If the setup depends on today’s close, the plan needs a fill rule that respects when that closing price becomes available.'],
+      ['Include exits and no-trade rules', 'Record a failure condition, exit timing, and rules for skipped trades such as insufficient liquidity. A consistent rule gives you something concrete to test across different market conditions.'],
+      ['Review one change at a time', 'Version the plan. Changing several rules together makes it difficult to see which change affected results. Check for execution assumptions before drawing conclusions from net outcomes.']
+    ],
+    example: 'A fictional rule flags a daily close above the prior 20 completed sessions’ highest high. It models entry at the next session’s open, with declared costs and a stated rule for opening gaps.',
+    takeaway: 'Write the rule so another learner could identify the same signals using only information available at the time.',
+    quiz: [
+      ['Which setup is easiest to test consistently?', ['Buy when the chart feels strong', 'Flag a daily close above the previous 20 completed sessions’ highest high', 'Buy anything that looks cheap'], 1, 'It specifies a timeframe, a lookback, and a measurable event.'],
+      ['When a signal uses today’s final close, what is a defensible fill convention?', ['Assume a fill at today’s opening price', 'Choose the best price after seeing the full day', 'Model a fill from the next available session, including costs'], 2, 'The signal becomes known after the close, so the modeled fill needs to occur after that information is available.']
+    ]
+  },
+  {
+    title: 'Keeping and reviewing a journal', minutes: 8,
+    intro: 'A journal captures what was known, what you planned, and what happened. It helps separate execution quality from P&L on any single trade.',
+    topics: [
+      ['Before the trade', 'Log the plan version, market context, setup, hypothetical size, and planned entry and exit. A short note explaining the decision is easier to review than a screenshot alone.'],
+      ['After the trade', 'Record modeled fills, costs, net P&L in currency and R, and whether execution followed the plan. Include skipped signals when investigating consistency.'],
+      ['Review over a series', 'Compare average outcomes and drawdowns over groups of trades. Repeated rule violations or unrealistic fill assumptions are concrete issues to investigate.']
+    ],
+    example: 'A paper position earns +1.4R after the learner doubles the size mid-trade outside the plan. The outcome is positive, and the journal records the sizing decision as a rule violation.',
+    takeaway: 'A profitable example and a well-executed process are separate observations.',
+    quiz: [
+      ['A paper trade made money after violating its exit rule. How should it be recorded?', ['As good execution because it won', 'As a winning trade with a rule violation', 'Leave it out of the journal'], 1, 'Recording both facts keeps process and outcome visible.'],
+      ['What is most helpful for comparing trades across different position sizes?', ['Net P&L in R alongside the currency amount', 'Screenshot resolution', 'Highest price seen after the trade'], 0, 'R normalizes an outcome by its initial planned risk.']
+    ]
+  },
+  {
+    title: 'Futures, margin, and leverage', minutes: 12,
+    intro: 'A futures contract creates exposure to an underlying price under standardized terms. Margin is collateral, while contract notional measures the exposure.',
+    topics: [
+      ['Notional and multiplier', 'Multiply the quoted futures price by the contract multiplier to obtain notional exposure. For a long futures position, a one-point drop loses one multiplier’s worth of currency per contract, before costs.'],
+      ['Margin and marking to market', 'A futures position is marked to market, and gains or losses are reflected through settlement mechanisms. An adverse move can prompt a collateral call or liquidation. Margin requirements can change. Losses can exceed the initial collateral.'],
+      ['Expiry and liquidity', 'Contract specifications govern expiration and settlement. Volume and available liquidity can shift between expiries. A fictional contract is useful for the arithmetic because actual multipliers and terms vary.']
+    ],
+    example: 'A fictional futures contract trades at 1,000 points with a ₹50 multiplier and requires ₹10,000 of margin. Notional exposure is ₹50,000. A 20-point drop costs a long position ₹1,000 before fees.',
+    takeaway: 'Calculate exposure and price sensitivity from contract terms. Margin is a separate collateral figure.',
+    quiz: [
+      ['A contract trades at 800 points with a ₹25 multiplier. What is its notional?', ['₹825', '₹20,000', '₹3,200'], 1, '800 × ₹25 = ₹20,000 in notional exposure.'],
+      ['Can a futures loss exceed the initial margin deposited?', ['Yes, a sufficiently adverse move can do so', 'No, margin is the maximum loss', 'Only if the position first makes a profit'], 0, 'Futures P&L follows the contract exposure. Initial margin does not cap losses.']
+    ]
+  },
+  {
+    title: 'Options payoffs and Greeks', minutes: 13,
+    intro: 'A call gives its holder the right to buy at the strike. A put gives the right to sell at the strike. Exercise and settlement rules depend on the contract.',
+    topics: [
+      ['Premium and payoff at expiry', 'The buyer pays a premium. For a simple long call, per-unit net result at expiry is max(settlement price minus strike, zero) minus premium, before fees. For a long put, reverse the subtraction inside the maximum. The buyer of a standalone option can lose the entire premium.'],
+      ['Time and volatility', 'Before expiry, option prices depend on several inputs, including time remaining and expected volatility as reflected in the market price. Delta estimates sensitivity to the underlying, gamma estimates the change in delta, theta estimates time sensitivity, and vega estimates volatility sensitivity. These model estimates change with conditions.'],
+      ['Seller obligations', 'An option seller takes on an obligation under the contract. A short uncovered call can have potentially unlimited loss as the underlying rises. SEBI reported that 93% of individual traders in its FY22–FY24 Indian equity F&O study incurred losses.']
+    ],
+    example: 'A fictional long call has a ₹100 strike and a ₹5 premium. At a ₹112 expiry settlement, intrinsic value is ₹12, so net result is +₹7 per unit before fees. At ₹97 the option has zero intrinsic value and loses the ₹5 premium.',
+    takeaway: 'Separate intrinsic value, premium, and net P&L. The expiry payoff is a different calculation from an option’s value before expiry.',
+    quiz: [
+      ['A long call has a ₹100 strike and ₹5 premium. What is per-unit net P&L at a ₹103 expiry settlement, before fees?', ['+₹3', '−₹2', '−₹5'], 1, 'Intrinsic value is ₹3. Subtract the ₹5 premium to get −₹2.'],
+      ['Which Greek estimates sensitivity to implied volatility?', ['Theta', 'Gamma', 'Vega'], 2, 'Vega estimates the price impact of a change in implied volatility, with other inputs held constant.']
+    ]
+  },
+  {
+    title: 'Backtesting without hindsight', minutes: 12,
+    intro: 'A backtest applies explicit rules to historical data to see how those rules would have behaved under stated assumptions.',
+    topics: [
+      ['Avoid information leaks', 'Look-ahead bias appears when a test uses data that was unavailable at the decision time. Survivorship bias appears when a historical test includes only instruments that survived until the end, excluding securities that disappeared.'],
+      ['Separate research and evaluation', 'Use earlier data to develop a rule and later unseen data to evaluate it. Repeatedly tuning against the later data turns it into part of the research sample. A walk-forward test rolls the research and evaluation windows ahead in time.'],
+      ['Model friction and uncertainty', 'Allow for spread, fees, slippage, gaps, and ambiguous fills. Stress-test costs and parameters, include enough trades and different market conditions, and report drawdown alongside net returns.']
+    ],
+    example: 'A backtest chooses one of 100 parameter sets using its full dataset, then reports performance on the same dates. A separate, later window with the parameters frozen gives a more informative evaluation.',
+    takeaway: 'A useful test specifies which information and fills were feasible at each decision point.',
+    quiz: [
+      ['A test uses the day’s final high to trade at that day’s open. What bias does this introduce?', ['Look-ahead bias', 'Survivorship bias', 'No bias if the position size is small'], 0, 'The daily high is unavailable at the open, so the test uses future information.'],
+      ['What makes a later test window genuinely out of sample?', ['Pick the best parameters after seeing that window', 'Freeze rules before evaluating that window', 'Remove trades that lost money'], 1, 'An out-of-sample test evaluates rules on data that did not influence their selection.']
+    ]
+  },
+  {
+    title: 'Capstone: from plan to review', minutes: 12,
+    intro: 'Work through the full sequence on fictional data. Write the setup, estimate the loss and costs, apply the rules, then review each fill and outcome.',
+    topics: [
+      ['Prepare the experiment', 'Define the entry event, execution convention, position size, exit rules, and assumptions. Record simulated capital and an initial risk budget so the outcome can be expressed in R.'],
+      ['Resolve ambiguous data', 'If a bar touches both the stop and target and the first touch is unknown, use finer data if available or apply a documented conservative convention. Real fills depend on execution conditions.'],
+      ['Write a short review', 'Record net P&L, R, the deepest decline from a peak, rule adherence, and one change worth testing. Compare results with and without stressed execution costs.']
+    ],
+    example: 'A paper trade plans entry at ₹100 and a stop at ₹95. It holds 20 shares. The next quote opens at ₹93 and the model exits there. The gross loss is ₹140, versus a planned price loss of ₹100. With ₹10 of fees it is −₹150, or −1.5R using the ₹100 initial price-risk baseline.',
+    takeaway: 'Use the practice replay to observe execution and the journal to explain why the result differed from the plan.',
+    quiz: [
+      ['Both a stop and target appear inside one historical candle. What can the candle confirm?', ['The target was reached first', 'The stop was reached first', 'Both levels were within the range, with the order of touches unknown'], 2, 'OHLC shows the extremes, but it does not identify which level was reached first.'],
+      ['A paper balance peaks at ₹10,000 and later reaches ₹9,200. What is the drawdown from that peak?', ['8%', '0.8%', '92%'], 0, '(₹10,000 − ₹9,200) ÷ ₹10,000 = 8%.']
+    ]
+  }
+];
+
+const scenarios = [
+  {id:'limit', level:'Beginner', title:'The limit order that waited', description:'The best ask for a fictional share is ₹102. A practice buy limit for 10 shares is set at ₹100. No sell order reaches ₹100 or less during the exercise.', question:['What happens in this scenario?', ['It fills at ₹102', 'It remains unfilled', 'It fills at ₹100 automatically'], 1, 'A buy limit can execute only at ₹100 or lower. Without a matching seller, the order remains unfilled.']},
+  {id:'close', level:'Beginner', title:'The breakout that faded', description:'A fictional stock has resistance near ₹104. It trades at ₹106 in the morning and finishes at ₹103. The written signal requires a daily close above ₹104.', question:['What should the rule-based journal record?', ['The setup triggered at ₹106', 'The setup triggered at ₹104', 'The setup did not trigger'], 2, 'The daily closing price was ₹103, so the written signal was never confirmed.']},
+  {id:'gap', level:'Intermediate', title:'A stop meets a price gap', description:'A fictional position has 30 shares bought at ₹100 and a standard stop at ₹95. The next available fill after the trigger is ₹92. Ignore fees for this exercise.', question:['What is the gross loss if all 30 shares fill at ₹92?', ['₹150', '₹240', '₹276'], 1, 'The loss is ₹8 per share × 30 shares = ₹240. The gap made the fill worse than the planned stop.']},
+  {id:'premium', level:'Advanced', title:'An option at expiry', description:'A fictional long call has a ₹200 strike, a ₹6 premium per unit, and a lot of 25 units. The expiry settlement price is ₹204. Ignore fees.', question:['What is the net result for the lot?', ['−₹50', '+₹100', '+₹150'], 0, 'Each unit has ₹4 of intrinsic value and cost ₹6. (₹4 − ₹6) × 25 = −₹50.']},
+  {id:'test', level:'Advanced', title:'The unusually good backtest', description:'A strategy used the day’s final low to select simulated trades at the same day’s open. It reported strong results across several years.', question:['What should be corrected before evaluating the strategy?', ['Add more symbols and keep the timing', 'Remove the use of the final low at the open', 'Retain only the highest-return years'], 1, 'The final low was unavailable at the open. A valid test reconstructs the available information at the instant of the decision.']}
+];
+
+const sources = [
+  ['Investor.gov', 'Types of Orders', 'https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders', 'Market and limit orders, execution price, and stops.'],
+  ['Investor.gov', 'Stop, Stop-Limit, and Trailing Stop Orders', 'https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-15', 'Trigger prices, execution uncertainty, and broker-specific policies.'],
+  ['Investor.gov', 'Asset Allocation and Diversification', 'https://www.investor.gov/introduction-investing/getting-started/asset-allocation', 'How diversification relates to concentration and portfolio risk.'],
+  ['NSE India', 'Modern Financial Instruments', 'https://www.nseindia.com/static/learn/online-courses-certifications-live-modern-financial-instruments', 'An introduction to Indian derivatives markets.'],
+  ['Options Industry Council', 'Greeks and Volatility', 'https://www.optionseducation.org/theoptionseducationcenter/learning-resources-by-topic/greeks-and-volatility', 'Sensitivity to price, time, and implied volatility.'],
+  ['SEBI', 'Indian Equity F&O Study, FY22–FY24', 'https://www.sebi.gov.in/media-and-notifications/press-releases/sep-2024/updated-sebi-study-reveals-93-of-individual-traders-incurred-losses-in-equity-fando-between-fy22-and-fy24-aggregate-losses-exceed-1-8-lakh-crores-over-three-years_86906.html', 'Historical study of losses among individual equity F&O traders.']
+];
+
+const glossary = [
+  ['Ask', 'The lowest quoted price at which a seller is currently offering to sell.'],
+  ['Bid', 'The highest quoted price at which a buyer is currently offering to buy.'],
+  ['Drawdown', 'The decline from an equity peak to a later lower value, often expressed as a percentage.'],
+  ['Liquidity', 'How readily an order can be filled without substantially moving the price.'],
+  ['Margin', 'Collateral required to hold certain positions.'],
+  ['Notional', 'The face value of a position’s underlying exposure.'],
+  ['R multiple', 'Net profit or loss divided by the trade’s initial planned risk.'],
+  ['Slippage', 'The difference between expected and actual fill price.'],
+  ['Spread', 'The difference between the quoted ask and bid.'],
+  ['Strike', 'The price used to determine an option’s exercise or settlement terms.']
+];
+
+'use strict';
+
+const icons = {
+  trend: '<path d="m3 17 6-6 4 4 7-9m-5 0h5v5"/>',
+  overview: '<rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/>',
+  book: '<path d="M12 6.5C10 4 7 4 3 4.5v14c4-.5 7-.5 9 2 2-2.5 5-2.5 9-2v-14c-4-.5-7-.5-9 2Zm0 0v14"/>',
+  chart: '<path d="M3 3v17h18M7 14l4-4 4 2 5-6"/>',
+  flask: '<path d="M9 3h6m-5 0v7l-5 8a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-8V3M7.5 15h9"/>',
+  progress: '<path d="M4 20h16M6 16v-4m6 4V5m6 11V8"/>',
+  files: '<path d="M5 4h10a3 3 0 0 1 3 3v13H7a2 2 0 0 1-2-2zm0 13h13M9 8h5m-5 4h5"/>',
+  shield: '<path d="M12 22s7-3.5 7-10V5l-7-3-7 3v7c0 6.5 7 10 7 10Z"/><path d="m9.5 12 1.5 1.5 3.5-3.5"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/>',
+  play: '<path d="m9 5 11 7-11 7z" fill="currentColor" stroke="none"/>',
+  dotPlay: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z" fill="currentColor" stroke="none"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  check: '<path d="m5 12 5 5L20 7"/>',
+  circleCheck: '<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  clipboard: '<rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6m-6 4h6"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  spark: '<path d="m12 2 2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6L12 2Zm7 13v5m-2.5-2.5h5"/>',
+  calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h1m6 0h1m-8 4h1m6 0h1m-8 3h1m6 0h1"/>'
+};
+
+const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
+const storeKey = 'marketcraft-academy-v1';
+const exerciseIds = [...scenarios.map(scenario => scenario.id), 'replay'];
+let storageAvailable = true;
+let mobileOpen = false;
+let levelFilter = 'All levels';
+let replay = newReplay();
+let state = loadState();
+const main = document.getElementById('main-content');
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storeKey) || '{}') || {};
+    return {
+      lessons: Array.isArray(saved.lessons) ? [...new Set(saved.lessons.filter(index => Number.isInteger(index) && index >= 0 && index < lessons.length))] : [],
+      practice: Array.isArray(saved.practice) ? [...new Set(saved.practice.filter(id => exerciseIds.includes(id)))] : []
+    };
+  } catch {
+    storageAvailable = false;
+    return { lessons: [], practice: [] };
+  }
+}
+
+function record(kind, id) {
+  if (!state[kind].includes(id)) state[kind].push(id);
+  try {
+    localStorage.setItem(storeKey, JSON.stringify(state));
+    storageAvailable = true;
+  } catch {
+    storageAvailable = false;
+  }
+  const notice = document.getElementById('storage-notice');
+  if (notice) notice.hidden = storageAvailable;
+}
+
+function readRoute() {
+  const [, key = '', param = ''] = window.location.hash.split('/');
+  if (window.location.hash === '#main-content') return readRoute.last || {page:'overview'};
+  let route = {page:'overview'};
+  if (key === 'curriculum' || key === 'progress' || key === 'resources') route = {page:key};
+  if (key === 'practice') route = {page:key, tab:['replay', 'calculator'].includes(param) ? param : 'scenarios'};
+  const number = Number(param);
+  if (key === 'lesson' && /^[0-9]+$/.test(param) && number >= 1 && number <= lessons.length) route = {page:key, index:number - 1};
+  readRoute.last = route;
+  return route;
+}
+
+const navItems = [
+  ['overview', 'Overview', 'overview'],
+  ['curriculum', 'Curriculum', 'book'],
+  ['practice', 'Practice lab', 'flask'],
+  ['progress', 'My progress', 'progress'],
+  ['resources', 'Resources', 'files']
+];
+
+function renderChrome(route) {
+  const selected = route.page === 'lesson' ? 'curriculum' : route.page;
+  const name = navItems.find(([page]) => page === selected)[1];
+  const active = page => page === selected ? ' active" aria-current="page' : '';
+  document.getElementById('sidebar').className = `sidebar${mobileOpen ? ' open' : ''}`;
+  document.getElementById('sidebar').innerHTML = `
+    <a href="#/overview" class="brand">
+      <span class="brand-logo">${icon('trend')}</span><span><span class="brand-name">Marketcraft</span><span class="brand-sub">ACADEMY</span></span>
+    </a>
+    <div class="side-nav">
+      <span class="nav-label">LEARN</span>
+      <nav aria-label="Academy">
+        ${navItems.map(([page, label, itemIcon]) => `<a href="#/${page}" class="nav-link${active(page)}">${icon(itemIcon)}${label}</a>`).join('')}
+      </nav>
+    </div>
+    <div class="sidebar-note">
+      <div class="sidebar-note-heading">${icon('shield')} Education only</div>
+      <p>Examples and practice use fictional data. See the <a href="#/resources">education policy</a>.</p>
+    </div>`;
+  document.getElementById('topbar').innerHTML = `
+    <button type="button" id="mobile-menu" class="mobile-menu" aria-label="${mobileOpen ? 'Close' : 'Open'} navigation" aria-expanded="${mobileOpen}" aria-controls="sidebar">${icon(mobileOpen ? 'close' : 'menu')}</button>
+    <div class="breadcrumb"><a href="#/overview">Learning dashboard</a><span class="crumb-divider" aria-hidden="true">/</span><span aria-current="page">${name}</span></div>
+    <div class="topbar-meta"><span class="private-badge">${icon('lock')} Offline copy</span><span class="avatar" aria-hidden="true">S</span></div>`;
+  document.getElementById('mobile-menu').addEventListener('click', () => {
+    mobileOpen = !mobileOpen;
+    renderChrome(route);
+    document.getElementById('mobile-menu').focus();
+  });
+}
+
+function lessonHref(index) { return `#/lesson/${index + 1}`; }
+function moduleIndex(index) { return Math.floor(index / 2); }
+function percentage(value, total) { return Math.round(value * 100 / total); }
+function nextLesson() { return lessons.findIndex((_, index) => !state.lessons.includes(index)); }
+function money(value) {
+  return new Intl.NumberFormat('en-IN', {style:'currency', currency:'INR', minimumFractionDigits:0, maximumFractionDigits:2}).format(value === 0 ? 0 : value);
+}
+function pill(text, success = false) { return `<span class="pill${success ? ' pill-success' : ''}">${success ? icon('check') : ''}${text}</span>`; }
+function badge(level) { return `<span class="level level-${level.toLowerCase()}">${level}</span>`; }
+function chip(name, tone) { return `<span class="icon-chip tone-${tone}">${icon(name)}</span>`; }
+function meter(value, total, label) { return `<progress class="meter" value="${value}" max="${total}" aria-label="${label}"></progress>`; }
+function heading(title, description, action = '') {
+  return `<div class="page-head"><div><h1>${title}</h1><p>${description}</p></div>${action}</div>`;
+}
+function footer() {
+  return '<footer class="site-footer"><span>Marketcraft Academy · Trading education and fictional practice</span><a href="#/resources">Education policy &amp; references</a></footer>';
+}
+
+function stats() {
+  const complete = state.lessons.length;
+  return `<div class="stats" aria-label="Learning progress">
+    <div class="stat">${chip('progress','purple')}<div class="stat-copy"><div class="stat-label">Course progress</div><div class="stat-value">${percentage(complete, lessons.length)}%</div></div><div class="stat-meter">${meter(complete,lessons.length,'Course progress')}</div></div>
+    <div class="stat">${chip('circleCheck','teal')}<div class="stat-copy"><div class="stat-label">Lessons completed</div><div class="stat-value">${complete} <small> / ${lessons.length}</small></div></div></div>
+    <div class="stat">${chip('target','orange')}<div class="stat-copy"><div class="stat-label">Practice completed</div><div class="stat-value">${state.practice.length} <small> / ${exerciseIds.length}</small></div></div></div>
+  </div>`;
+}
+
+function lessonLink(index, current) {
+  const lesson = lessons[index];
+  const done = state.lessons.includes(index);
+  return `<a class="module-lesson${done ? ' done' : ''}" href="${lessonHref(index)}"${current ? ' aria-current="step"' : ''}>${icon(done ? 'circleCheck' : 'dotPlay')}<span>${lesson.title}</span><span class="module-time">${done ? 'Done' : `${lesson.minutes} min`}</span></a>`;
+}
+
+function curriculum(showTitle) {
+  return `<section aria-label="Trading curriculum">
+    <div class="section-bar">
+      <div class="section-title">${showTitle ? '<h2>Trading curriculum</h2><p>Six modules from your first order to your final trade review.</p>' : ''}</div>
+      <div class="filters" role="group" aria-label="Filter curriculum by level">
+        ${['All levels','Beginner','Intermediate','Advanced'].map(level => `<button type="button" class="filter" data-level="${level}" aria-pressed="${levelFilter === level}">${level}</button>`).join('')}
+      </div>
+    </div>
+    <div id="course-grid" class="course-grid">${moduleCards()}</div>
+  </section>`;
+}
+
+function moduleCards() {
+  return modules.map((module, index) => {
+    if (levelFilter !== 'All levels' && module.level !== levelFilter) return '';
+    return `<article class="module-card">
+      <div class="module-top">${chip(module.icon,module.tone)}${badge(module.level)}</div>
+      <span class="module-label">Module ${index + 1}</span>
+      <h3>${module.title}</h3>
+      <p class="module-summary">${module.description}</p>
+      <div class="module-lessons">${lessonLink(index * 2, false)}${lessonLink(index * 2 + 1, false)}</div>
+    </article>`;
+  }).join('');
+}
+
+function overview() {
+  const index = nextLesson();
+  const started = state.lessons.length > 0;
+  const allDone = index < 0;
+  const title = allDone ? 'Curriculum complete' : started ? lessons[index].title : 'Start with the essentials';
+  const description = allDone ? 'Revisit your lessons and put the ideas to work in the practice lab.' : started ? `Pick up with ${modules[moduleIndex(index)].title}.` : 'Learn how markets move and how orders work, one lesson and knowledge check at a time.';
+  const href = allDone ? '#/practice' : lessonHref(index);
+  const label = allDone ? 'Open the practice lab' : started ? 'Continue learning' : 'Start learning';
+  return `${heading('Your trading classroom','Build your skills from market basics to advanced strategy testing.',`<a class="btn btn-secondary" href="#/progress">${icon('progress')} View progress</a>`)}
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <span class="hero-kicker">${icon('spark')} ${allDone ? 'COURSE COMPLETE' : `YOUR LEARNING PATH · LESSON ${index+1}`}</span>
+        <h2 id="hero-title">${title}</h2><p>${description}</p>
+        <a class="btn btn-hero" href="${href}">${icon('play')}${label}</a>
+      </div>
+      <div class="hero-art" aria-hidden="true"><canvas id="hero-chart"></canvas><span class="hero-chart-label">ILLUSTRATIVE MARKET CHART</span></div>
+    </section>
+    ${stats()}${curriculum(true)}`;
+}
+
+function questionsMarkup(questions, prefix) {
+  return questions.map(([question, options], index) => `<fieldset class="question">
+    <legend>${questions.length > 1 ? `${index + 1}. ` : ''}${question}</legend>
+    ${options.map((option, j) => `<label class="option"><input type="radio" name="${prefix}-${index}" value="${j}"${j === 0 ? ' required' : ''}><span>${option}</span></label>`).join('')}
+    <p class="answer-feedback" id="${prefix}-feedback-${index}" hidden></p>
+  </fieldset>`).join('');
+}
+
+function quizForm(questions, prefix) {
+  return `<form data-quiz="${prefix}">
+    ${questionsMarkup(questions, prefix)}
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Check ${questions.length === 1 ? 'answer' : 'answers'}</button><div class="form-result" role="status"></div></div>
+  </form>`;
+}
+
+function lessonPage(index) {
+  const lesson = lessons[index];
+  const module = modules[moduleIndex(index)];
+  const completed = state.lessons.includes(index);
+  return `${heading(lesson.title,`Module ${moduleIndex(index) + 1} · ${module.title}`)}
+    <div class="lesson-layout">
+      <div class="lesson-main">
+        <article class="panel">
+          <div class="panel-top">${badge(module.level)}<span class="pill">${icon('clock')}${lesson.minutes} min</span>${completed ? pill('Completed', true) : ''}<span id="new-lesson-status"></span></div>
+          <p class="lesson-intro">${lesson.intro}</p>
+          ${lesson.topics.map(([title, description]) => `<section class="topic"><h3>${title}</h3><p>${description}</p></section>`).join('')}
+          <div class="callout"><h3>${icon('spark')} Worked example</h3><p>${lesson.example}</p></div>
+          <section class="topic"><h3>What to remember</h3><p>${lesson.takeaway}</p></section>
+          ${index === 11 ? '<div class="form-actions"><a class="btn btn-secondary" href="#/practice/replay">Open the paper replay</a></div>' : ''}
+        </article>
+        <section class="panel"><h2>Knowledge check</h2><p>Answer both questions correctly to complete this lesson. You can retry either answer.</p>
+          ${quizForm(lesson.quiz, 'lesson')}
+          <div id="lesson-next" class="form-actions" ${completed ? '' : 'hidden'}>
+            <a href="${index+1 < lessons.length ? lessonHref(index+1) : '#/progress'}" class="btn btn-secondary">${index+1 < lessons.length ? 'Next lesson' : 'View course progress'}</a>
+          </div>
+        </section>
+      </div>
+      <aside class="panel lesson-steps">
+        <h2>${module.title}</h2><p>Module ${moduleIndex(index) + 1} of ${modules.length}</p>
+        ${lessonLink(moduleIndex(index)*2,index % 2 === 0)}${lessonLink(moduleIndex(index)*2+1,index % 2 === 1)}
+        ${index > 0 ? `<a href="${lessonHref(index-1)}" class="btn btn-secondary">Previous lesson</a>` : ''}
+        <a href="#/curriculum" class="btn btn-secondary">All modules</a>
+      </aside>
+    </div>`;
+}
+
+function practicePage(tab) {
+  const tabs = [['scenarios','Scenarios','target'],['replay','Paper replay','chart'],['calculator','Sizing calculator','calc']];
+  const tabsMarkup = tabs.map(([id, label, name]) => `<a class="btn btn-secondary" href="#/practice${id === 'scenarios' ? '' : '/' + id}"${id === tab ? ' aria-current="page"' : ''}>${icon(name)}${label}</a>`).join('');
+  return `${heading('Practice lab','Apply what you’ve learned using fictional prices, positions, and market events.')}
+    <nav class="practice-tabs" aria-label="Practice tools">${tabsMarkup}</nav>
+    ${tab === 'replay' ? replayPage() : tab === 'calculator' ? calculatorPage() : `<div class="practice-grid">
+    ${scenarios.map(scenario => `<article class="panel scenario"><div class="panel-top">${badge(scenario.level)}<span id="complete-${scenario.id}">${state.practice.includes(scenario.id) ? pill('Completed',true) : ''}</span></div>
+      <h2>${scenario.title}</h2><p>${scenario.description}</p>${quizForm([scenario.question], scenario.id)}</article>`).join('')}</div>`}`;
+}
+
+function wireQuiz(form, questions, kind, id) {
+  const prefix = form.dataset.quiz;
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const responses = new FormData(form);
+    let correct = 0;
+    questions.forEach(([, , solution, explanation], index) => {
+      const isCorrect = Number(responses.get(`${prefix}-${index}`)) === solution;
+      correct += Number(isCorrect);
+      const feedback = document.getElementById(`${prefix}-feedback-${index}`);
+      feedback.textContent = `${isCorrect ? 'Correct.' : 'Try again.'} ${explanation}`;
+      feedback.classList.toggle('good', isCorrect);
+      feedback.hidden = false;
+    });
+    const result = form.querySelector('.form-result');
+    if (correct !== questions.length) {
+      result.textContent = `${correct} of ${questions.length} correct. You can revise your answers and check again.`;
+      return;
+    }
+    record(kind, id);
+    const savedMessage = storageAvailable ? 'Progress saved.' : 'Recorded for this session.';
+    result.textContent = `${questions.length > 1 ? 'Lesson complete.' : 'Scenario complete.'} ${savedMessage}`;
+    if (kind === 'lessons') {
+      const status = document.getElementById('new-lesson-status');
+      if (!form.closest('.lesson-layout').querySelector('.panel-top .pill-success')) status.innerHTML = pill('Completed', true);
+      document.getElementById('lesson-next').hidden = false;
+      const pathLinks = document.querySelectorAll('.lesson-steps .module-lesson');
+      pathLinks[id % 2].outerHTML = lessonLink(id, true);
+    } else {
+      document.getElementById(`complete-${id}`).innerHTML = pill('Completed', true);
+    }
+  });
+}
+
+function calculatorPage() {
+  return `<section class="panel tool-panel">
+    <div class="section-title"><h2>Position sizing calculator</h2><p>Model a fictional, unleveraged long position. The calculation uses your practice inputs.</p></div>
+    <form id="sizing-form">
+      <div class="input-grid">
+        ${[['cash','Simulated cash (₹)',10000],['budget','Planned loss budget (₹)',500],['entry','Fictional entry price (₹)',100],['exit','Planned exit level (₹)',95],['cost','Estimated round-trip cost per share (₹)',1],['stress','Worse exit fill to test (₹)',92]].map(([id,label,value]) => `<label>${label}<input class="number-field" name="${id}" type="number" step="0.01" min="${id === 'cost' || id === 'stress' ? 0 : 0.01}" max="100000000" value="${value}" required></label>`).join('')}
+      </div>
+      <div class="form-actions"><button type="submit" class="btn btn-primary">Calculate paper size</button></div>
+      <div id="sizing-result" class="result-box" role="status" hidden></div>
+    </form>
+    <p>The model reserves the full estimated round-trip cost upfront. A gap or higher costs can increase the realized loss.</p>
+  </section>`;
+}
+
+function sizeModel({cash, budget, entry, exit, cost, stress}) {
+  if (exit >= entry) return {error:'Enter a planned exit below the entry price for this long-position example.'};
+  if (stress > exit) return {error:'Enter a stress-test exit at or below the planned exit.'};
+  const plannedPerShare = entry - exit + cost;
+  const units = Math.min(Math.floor(budget / plannedPerShare), Math.floor(cash / (entry + cost)));
+  return { units, planned: units * plannedPerShare, worse: units * (entry - stress + cost), perShare:plannedPerShare };
+}
+
+function wireCalculator() {
+  const form = document.getElementById('sizing-form');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const entries = [...new FormData(form)].map(([key, value]) => [key, Math.round(Number(value) * 100)]);
+    const result = sizeModel(Object.fromEntries(entries));
+    const output = document.getElementById('sizing-result');
+    output.hidden = false;
+    output.innerHTML = result.error ? `<p>${result.error}</p>` : `<p><strong>${result.units.toLocaleString('en-IN')} shares fit both limits.</strong> Modeled risk per share is ${money(result.perShare/100)}.</p><p>Planned loss: <strong>${money(result.planned/100)}</strong> · Loss at the stress-test fill: <strong>${money(result.worse/100)}</strong></p>`;
+  });
+}
+
+const quotes = [100, 101, 104, 102, 94, 96, 99, 101];
+const replaySize = 10;
+const replayFee = 2;
+
+function newReplay() { return {step:0, position:null, finished:false, log:[]}; }
+
+function replayPage() {
+  return `<section class="panel tool-panel replay-panel">
+    <div class="section-title"><h2>Paper trading replay</h2><p>Reveal one fictional quote at a time. Enter once with ${replaySize} shares, then observe how the plan behaves when price moves.</p></div>
+    <div class="callout"><h3>${icon('clipboard')} Replay rules</h3><p>The exercise fills at the displayed quote. The stop is ₹4 below your entry, the target is ₹6 above it, and the fee is ₹${replayFee} per round trip. The first quote through either level becomes the fill. If neither triggers, you can exit manually or hold until the final quote.</p></div>
+    <canvas id="replay-chart" class="replay-chart" role="img" aria-label="Fictional price chart. A price table is available below."></canvas>
+    <div id="replay-values" class="replay-status"></div>
+    <div class="replay-top" role="group" aria-label="Replay controls">
+      <button type="button" id="replay-buy" class="btn btn-primary">Enter paper trade</button>
+      <button type="button" id="replay-next" class="btn btn-secondary">Reveal next quote</button>
+      <button type="button" id="replay-exit" class="btn btn-secondary">Exit trade</button>
+      <button type="button" id="replay-reset" class="btn btn-secondary">Restart replay</button>
+    </div>
+    <p id="replay-feedback" role="status"></p>
+    <ul id="replay-log" class="replay-log" aria-label="Trade journal" hidden></ul>
+    <details><summary>Revealed price table</summary><table class="price-table"><thead><tr><th scope="col">Quote</th><th scope="col">Price</th></tr></thead><tbody id="replay-table"></tbody></table></details>
+  </section>`;
+}
+
+function enterReplay(current, quote) {
+  current.position = {entry:quote, stop:quote - 4, target:quote + 6, exit:null};
+  current.log.push(`Entered ${replaySize} shares at ${money(quote)}. Planned stop ${money(quote - 4)} and target ${money(quote + 6)}.`);
+}
+
+function closeReplay(current, quote, reason) {
+  const position = current.position;
+  position.exit = quote;
+  position.net = (quote - position.entry) * replaySize - replayFee;
+  const plannedRisk = (position.entry - position.stop) * replaySize + replayFee;
+  position.r = position.net / plannedRisk;
+  current.log.push(`${reason} at ${money(quote)}. Net P&L: ${money(position.net)} (${position.r > 0 ? '+' : ''}${position.r.toFixed(2)}R), after ${money(replayFee)} in fees.`);
+}
+
+function advanceReplay(current) {
+  current.step++;
+  const quote = quotes[current.step];
+  const position = current.position;
+  if (position && position.exit === null) {
+    if (quote <= position.stop) closeReplay(current, quote, quote < position.stop ? 'Stop triggered below its planned level' : 'Stop triggered');
+    else if (quote >= position.target) closeReplay(current, quote, 'Target reached');
+    else if (current.step === quotes.length - 1) closeReplay(current, quote, 'Replay ended at the final quote');
+  }
+  current.finished = current.step === quotes.length - 1;
+}
+
+function updateReplay() {
+  const quote = quotes[replay.step];
+  const position = replay.position;
+  const open = position && position.exit === null;
+  const done = replay.finished && position !== null;
+  const stage = done ? 'Replay complete' : replay.finished ? 'Final quote reviewed' : open ? 'Position open' : position ? 'Position closed' : 'Awaiting entry';
+  const price = document.getElementById('replay-values');
+  price.innerHTML = `<div>Quote<strong>${replay.step + 1} / ${quotes.length} · ${money(quote)}</strong></div><div>Trade status<strong>${stage}</strong></div><div>${open ? 'Unrealized net P&L' : 'Net P&L'}<strong>${position ? money(open ? (quote - position.entry) * replaySize - replayFee : position.net) : '—'}</strong></div>`;
+  document.getElementById('replay-buy').disabled = replay.finished || Boolean(position);
+  document.getElementById('replay-next').disabled = replay.finished;
+  document.getElementById('replay-exit').disabled = !open;
+  const log = document.getElementById('replay-log');
+  log.hidden = replay.log.length === 0;
+  log.innerHTML = replay.log.map(item => `<li>${item}</li>`).join('');
+  document.getElementById('replay-table').innerHTML = quotes.slice(0, replay.step + 1).map((value, index) => `<tr><th scope="row">${index + 1}</th><td>${money(value)}</td></tr>`).join('');
+  const feedback = document.getElementById('replay-feedback');
+  feedback.textContent = done
+    ? `Replay complete. ${storageAvailable ? 'Progress saved.' : 'Recorded for this session.'} Review the trade journal for fills and fees.`
+    : replay.finished ? 'Replay ended without an entry. Restart to complete a paper trade.'
+    : `Quote ${replay.step + 1} is ${money(quote)}. ${stage}.`;
+  drawReplay();
+}
+
+function wireReplay() {
+  document.getElementById('replay-buy').addEventListener('click', () => {
+    enterReplay(replay, quotes[replay.step]);
+    updateReplay();
+    document.getElementById('replay-next').focus();
+  });
+  document.getElementById('replay-next').addEventListener('click', () => {
+    advanceReplay(replay);
+    if (replay.finished && replay.position) record('practice', 'replay');
+    updateReplay();
+    if (replay.finished) document.getElementById('replay-reset').focus();
+  });
+  document.getElementById('replay-exit').addEventListener('click', () => {
+    closeReplay(replay, quotes[replay.step], 'Manual exit');
+    updateReplay();
+    document.getElementById('replay-next').focus();
+  });
+  document.getElementById('replay-reset').addEventListener('click', () => {
+    replay = newReplay();
+    updateReplay();
+    document.getElementById('replay-buy').focus();
+  });
+  updateReplay();
+}
+
+function progressPage() {
+  const index = nextLesson();
+  const action = index < 0 ? '#/practice' : lessonHref(index);
+  return `${heading('My progress','Track your completed lessons and practice across the curriculum.',`<a class="btn btn-primary" href="${action}">${icon('play')} ${index < 0 ? 'Open practice lab' : state.lessons.length ? 'Continue learning' : 'Start learning'}</a>`)}
+    ${stats()}
+    <section class="panel"><h2>Module progress</h2><p>Pass both questions in a lesson to mark it complete. Your progress is saved in this browser.</p>
+      <div class="progress-list">${modules.map((module, i) => {
+        const ids = [i*2,i*2+1];
+        const count = ids.filter(id => state.lessons.includes(id)).length;
+        return `<a class="progress-row" href="${lessonHref(ids.find(id => !state.lessons.includes(id)) ?? ids[0])}">${chip(module.icon,module.tone)}<strong>${module.title}</strong>${meter(count,2,`${module.title} progress`)}<span>${count} / 2</span></a>`;
+      }).join('')}</div>
+    </section>
+    <section class="panel topic"><h2>Practice record</h2><p>Complete every fictional scenario and a full paper replay.</p>
+      <div class="progress-list">${[...scenarios, {id:'replay', title:'Paper trading replay'}].map(exercise => {
+        const completed = state.practice.includes(exercise.id);
+        return `<a class="progress-row" href="#/practice${exercise.id === 'replay' ? '/replay' : ''}">${chip(completed ? 'circleCheck' : 'target',completed ? 'teal' : 'purple')}<strong>${exercise.title}</strong>${meter(Number(completed),1,`${exercise.title} progress`)}<span>${completed ? 'Done' : 'To do'}</span></a>`;
+      }).join('')}</div>
+    </section>`;
+}
+
+function resourcesPage() {
+  return `${heading('Resources','Review definitions and read the references behind your lessons.')}
+    <section class="callout notice"><h3>${icon('shield')} Education policy</h3><p>Marketcraft Academy provides general trading education. Lessons, calculations, and simulations use fictional practice inputs. They do not provide personalized financial advice, security recommendations, price forecasts, or live order execution. Historical and simulated results cannot establish future returns.</p></section>
+    <div class="resources-grid">
+      <section class="panel"><h2>Reference library</h2><div class="reference-list">
+        ${sources.map(([publisher, title, href, description]) => `<div class="reference"><a href="${href}" target="_blank" rel="noopener noreferrer">${title}</a><p><strong>${publisher}</strong> · ${description}</p></div>`).join('')}
+      </div></section>
+      <section class="panel"><h2>Trading glossary</h2><label for="glossary-search" class="visually-hidden">Search trading terms</label><input class="search-field" id="glossary-search" type="search" placeholder="Search terms"><dl class="glossary" id="glossary-results">${glossaryMarkup('')}</dl></section>
+    </div>`;
+}
+
+function glossaryMarkup(query) {
+  const matches = glossary.filter(record => record.join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+  return matches.length ? matches.map(([term, description]) => `<dt>${term}</dt><dd>${description}</dd>`).join('') : '<div class="glossary-empty"><dt>No matches</dt><dd>Try a different trading term.</dd></div>';
+}
+
+function chartContext(canvas) {
+  if (!canvas) return null;
+  const {width, height} = canvas.getBoundingClientRect();
+  if (!width || !height) return null;
+  const resolution = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * resolution);
+  canvas.height = Math.round(height * resolution);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.scale(resolution,resolution);
+  return {ctx, width, height};
+}
+
+function drawHero() {
+  const chart = chartContext(document.getElementById('hero-chart'));
+  if (!chart) return;
+  const {ctx, width, height} = chart;
+  const count = 19;
+  const step = width / (count + 1.3);
+  const centers = [174,165,173,151,149,154,128,133,140,113,118,108,119,101,86,91,74,60,46];
+  const x = i => step * (i + 1);
+  const y = point => height * (point / 240);
+  const horizontal = ctx.createLinearGradient(0,0,width,0);
+  horizontal.addColorStop(0,'#ffffff00');
+  horizontal.addColorStop(.28,'#ffffff1a');
+  horizontal.addColorStop(1,'#ffffff1e');
+  ctx.strokeStyle = horizontal;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 1; i < 7; i++) {ctx.moveTo(0,height * i/7); ctx.lineTo(width,height * i/7);}
+  for (let i = 1; i <= count; i += 2) {ctx.moveTo(step*i,0); ctx.lineTo(step*i,height);}
+  ctx.stroke();
+  ctx.save();
+  ctx.globalAlpha = .75;
+  ctx.strokeStyle = '#cfaeff';
+  ctx.lineWidth = 1.35;
+  ctx.setLineDash([3, 5]);
+  ctx.beginPath();
+  centers.forEach((v,i) => i ? ctx.lineTo(x(i),y(v+20)) : ctx.moveTo(x(i),y(v+20)));
+  ctx.stroke();
+  ctx.restore();
+  centers.forEach((value,i) => {
+    const rising = i === 0 || value < centers[i-1];
+    const size = 8 + ((i * 13) % 17);
+    const alpha = Math.min(.92, .13 + i * .053);
+    const widthOfCandle = Math.max(step*.53, 4);
+    const top = y(value - size/2), bottom = y(value + size/2);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = rising ? '#ded0ff' : '#e4bbff';
+    ctx.fillStyle = rising ? '#d8c7ff' : '#b88bf7';
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.moveTo(x(i), top - y(5 + (i % 5) * 2));
+    ctx.lineTo(x(i), bottom + y(5 + (i % 4) * 2));
+    ctx.stroke();
+    ctx.fillRect(x(i)-widthOfCandle/2,top,widthOfCandle,bottom-top);
+  });
+  ctx.globalAlpha = 1;
+  const lastX = x(count-1), lastY = y(46);
+  ctx.fillStyle = '#efe2ff';
+  ctx.shadowColor = '#fff';
+  ctx.shadowBlur = 13;
+  ctx.beginPath();
+  ctx.arc(lastX,lastY,3.25,0,Math.PI*2);
+  ctx.fill();
+}
+
+function drawReplay() {
+  const chart = chartContext(document.getElementById('replay-chart'));
+  if (!chart) return;
+  const {ctx, width, height} = chart;
+  const x = index => 48 + index * (width - 63)/(quotes.length - 1);
+  const y = value => height - 17 - (value - 90) * (height - 32)/22;
+  ctx.font = '12px system-ui';
+  ctx.lineWidth = 1;
+  for (const value of [92,96,100,104,108]) {
+    ctx.fillStyle = '#655581';
+    ctx.fillText(`₹${value}`,9,y(value)+4);
+    ctx.strokeStyle = '#e9e2f7';
+    ctx.beginPath();
+    ctx.moveTo(x(0),y(value));
+    ctx.lineTo(width - 13,y(value));
+    ctx.stroke();
+  }
+  ctx.strokeStyle = '#6744d9';
+  ctx.lineWidth = 2.7;
+  ctx.beginPath();
+  quotes.slice(0,replay.step + 1).forEach((value,index) => index ? ctx.lineTo(x(index),y(value)) : ctx.moveTo(x(index),y(value)));
+  ctx.stroke();
+  ctx.fillStyle = '#6744d9';
+  quotes.slice(0,replay.step + 1).forEach((value,index) => {
+    ctx.beginPath();
+    ctx.arc(x(index),y(value),4,0,Math.PI*2);
+    ctx.fill();
+  });
+}
+
+function render(focusMain) {
+  const route = readRoute();
+  mobileOpen = false;
+  renderChrome(route);
+  const pages = {
+    overview,
+    curriculum: () => heading('Trading curriculum','Work through six modules, from your first order to your final trade review.') + curriculum(false),
+    lesson: () => lessonPage(route.index),
+    practice: () => practicePage(route.tab),
+    progress: progressPage,
+    resources: resourcesPage
+  };
+  const title = route.page === 'lesson' ? lessons[route.index].title : navItems.find(([page]) => page === route.page)[1];
+  document.title = route.page === 'overview' ? 'Marketcraft Academy' : `${title} | Marketcraft Academy`;
+  main.innerHTML = `<p id="storage-notice" class="storage-notice" role="status"${storageAvailable ? ' hidden' : ''}>Browser storage is unavailable. Progress stays in this session.</p>${pages[route.page]()}${footer()}`;
+  if (route.page === 'overview' || route.page === 'curriculum') {
+    const filters = [...main.querySelectorAll('[data-level]')];
+    filters.forEach(filter => filter.addEventListener('click', () => {
+      levelFilter = filter.dataset.level;
+      filters.forEach(button => button.setAttribute('aria-pressed', String(button === filter)));
+      document.getElementById('course-grid').innerHTML = moduleCards();
+    }));
+  }
+  if (route.page === 'lesson') wireQuiz(main.querySelector('[data-quiz]'), lessons[route.index].quiz, 'lessons', route.index);
+  if (route.page === 'practice' && route.tab === 'scenarios') {
+    scenarios.forEach(scenario => wireQuiz(main.querySelector(`[data-quiz="${scenario.id}"]`), [scenario.question], 'practice', scenario.id));
+  }
+  if (route.page === 'practice' && route.tab === 'replay') wireReplay();
+  if (route.page === 'practice' && route.tab === 'calculator') wireCalculator();
+  if (route.page === 'resources') {
+    document.getElementById('glossary-search').addEventListener('input', event => {
+      document.getElementById('glossary-results').innerHTML = glossaryMarkup(event.target.value);
+    });
+  }
+  if (focusMain) {
+    main.focus({preventScroll:true});
+    window.scrollTo({top:0, behavior:'instant'});
+  }
+  drawHero();
+}
+
+document.querySelector('.skip-link').addEventListener('click', event => {
+  event.preventDefault();
+  main.focus();
+});
+document.addEventListener('click', event => {
+  const link = event.target.closest('.sidebar .nav-link');
+  if (mobileOpen && link && link.getAttribute('href') === window.location.hash) {
+    mobileOpen = false;
+    renderChrome(readRoute());
+    main.focus();
+  }
+});
+window.addEventListener('hashchange', () => render(true));
+window.addEventListener('resize', () => { drawHero(); drawReplay(); });
+render(false);
+
+</script>
+</body>
+</html>
